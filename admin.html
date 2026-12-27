@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayCardi — Remote-Controlled Pleasure &amp; Crypto Checkout</title>
+  <style>
+    :root {
+      --bg: #0b0910;
+      --bg-elevated: #14101d;
+      --bg-card: #1a1526;
+      --bg-glass: rgba(20, 16, 29, 0.85);
+      --text: #f7f4fc;
+      --text-muted: #b6aec9;
+      --accent: #ff2e93;
+      --accent-2: #9d4edd;
+      --accent-cyan: #22d3ee;
+      --accent-green: #10b981;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(255, 46, 147, 0.14), transparent 40%),
+                  radial-gradient(circle at 85% 15%, rgba(157, 78, 221, 0.16), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Age Gate */
+    .age-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(8, 6, 12, 0.92);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .age-gate.hidden {
+      display: none;
+    }
+
+    .age-card {
+      max-width: 440px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .age-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: rgba(255, 46, 147, 0.16);
+      color: #ff77b8;
+      border: 1px solid rgba(255, 46, 147, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .age-card h2 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .age-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .age-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(255, 46, 147, 0.32);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-name span {
+      background: linear-gradient(90deg, #ff5ca8, #b57bff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-pill {
+      position: relative;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    /* Hero */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      padding: 56px 0 42px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 36px;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(157, 78, 221, 0.16);
+      border: 1px solid rgba(157, 78, 221, 0.35);
+      color: #d6b3ff;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, #ff4da6, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 560px;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .crypto-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .crypto-tag {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: #e9e4f5;
+    }
+
+    /* Remote Control Interactive Console */
+    .remote-card {
+      background: linear-gradient(165deg, rgba(26, 21, 38, 0.96), rgba(16, 12, 26, 0.96));
+      border: 1px solid rgba(255, 46, 147, 0.28);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .remote-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .remote-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .wave-box {
+      height: 92px;
+      border-radius: 14px;
+      background: #0d0a14;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .wave-bar {
+      flex: 1;
+      border-radius: 6px 6px 2px 2px;
+      background: linear-gradient(180deg, #ff4da6, #9d4edd);
+      transition: height 0.2s ease;
+      min-height: 12%;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(255, 46, 147, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .remote-link-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .remote-link-box input {
+      flex: 1;
+      background: #0e0b16;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    /* Sections */
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 46, 147, 0.45);
+    }
+
+    .product-visual {
+      height: 148px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.14), rgba(34, 211, 238, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .badge-remote {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+
+    .product-cat {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d6b3ff;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .product-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .product-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .product-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Crypto Gateway Showcase */
+    .crypto-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 860px) {
+      .crypto-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .asset-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .asset-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .asset-btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .asset-symbol {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .asset-net {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .deposit-box {
+      background: #0f0b18;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .network-pills {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .net-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .net-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    .addr-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #171224;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    /* Trust & Stack */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .info-card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Admin Console */
+    .admin-shell {
+      background: #110d1b;
+      border: 1px solid rgba(157, 78, 221, 0.35);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subagent-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: #0d0a14;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .agent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .agent-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .agent-role {
+      font-size: 11px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .agent-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .agent-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .agent-log {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #c4b5fd;
+      background: rgba(157, 78, 221, 0.12);
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 90;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border);
+      height: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .cart-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .cart-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .newsletter-box {
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.14), rgba(157, 78, 221, 0.16));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .newsletter-form input {
+      background: #0e0b16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      min-width: 240px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f1930;
+      color: #fff;
+      border: 1px solid rgba(255, 46, 147, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- 18+ Age Gate -->
+  <div class="age-gate" id="ageGate">
+    <div class="age-card">
+      <div class="age-badge">18+ ADULTS ONLY</div>
+      <h2>Welcome to PlayCardi</h2>
+      <p>This storefront features remote-controlled adult wellness devices and discreet crypto checkout. Please confirm you are 18 years or older to enter.</p>
+      <div class="age-actions">
+        <button class="btn btn-primary" style="flex:1" onclick="confirmAge(true)">I am 18+ — Enter</button>
+        <button class="btn btn-secondary" onclick="confirmAge(false)">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-label="PlayCardi Bunny Logo">
+          <defs>
+            <linearGradient id="bunnyGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF3D9A"/>
+              <stop offset="55%" stop-color="#9D4EDD"/>
+              <stop offset="100%" stop-color="#22D3EE"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30" fill="#181226" stroke="url(#bunnyGrad)" stroke-width="2.2"/>
+          <path d="M23 23 C19 9, 25 4, 28 14 L30 23" fill="#2A1F3D" stroke="#FF5CA8" stroke-width="2" stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" values="-2 25 23;3 25 23;-2 25 23" dur="2.8s" repeatCount="indefinite"/>
+          </path>
+          <path d="M40 23 C45 9, 40 4, 36 14 L34 23" fill="#2A1F3D" stroke="#B57BFF" stroke-width="2" stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" values="2 38 23;-3 38 23;2 38 23" dur="2.8s" repeatCount="indefinite"/>
+          </path>
+          <ellipse cx="32" cy="30" rx="10" ry="8.5" fill="#FFE4F0" stroke="#FF5CA8" stroke-width="1.6"/>
+          <circle cx="28.5" cy="29.5" r="1.4" fill="#181226"/>
+          <circle cx="35.5" cy="29.5" r="1.4" fill="#181226"/>
+          <path d="M29.5 33.5 Q32 35.5 34.5 33.5" stroke="#FF2E93" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <path d="M22 39 L42 39 L44 52 L20 52 Z" fill="url(#bunnyGrad)" opacity="0.9"/>
+          <path d="M43 44 L54 21" stroke="#F7F4FC" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M54 21 Q58 24 55 28" stroke="#FF4DA6" stroke-width="2" stroke-linecap="round" fill="none">
+            <animate attributeName="d" values="M54 21 Q58 24 55 28;M54 21 Q59 22 56 27;M54 21 Q58 24 55 28" dur="1.6s" repeatCount="indefinite"/>
+          </path>
+        </svg>
+        <div class="brand-name">Play<span>Cardi</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#remote-lab">Remote Sync</a>
+        <a href="#catalog">Collection</a>
+        <a href="#crypto-pay">USDT / USDC / ETH / BTC</a>
+        <a href="#admin-panel">Admin &amp; Sub-Agents</a>
+      </nav>
+
+      <div class="nav-right">
+        <a href="#admin-panel" class="btn btn-secondary btn-sm">Admin Console</a>
+        <button class="cart-pill" onclick="toggleCart(true)">
+          <span>Bag</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Live Remote Control Simulator -->
+    <section class="hero" id="remote-lab">
+      <div>
+        <div class="eyebrow">ENCRYPTED LONG-DISTANCE PLAY • LIVE LINK CONTROL</div>
+        <h1>Remote-Controlled Pleasure, <em>Anywhere in Real Time</em></h1>
+        <p>
+          Share a one-time control link with your partner across town or across time zones. Adjust vibration waves, pulse rhythms, and live intensity with sub-second cloud telemetry and full privacy.
+        </p>
+        <div class="hero-cta">
+          <a href="#catalog" class="btn btn-primary">Explore Remote Toys</a>
+          <button class="btn btn-secondary" onclick="generateInviteLink()">Generate Partner Control Link</button>
+        </div>
+        <div class="crypto-strip">
+          <span class="crypto-tag">USDT (TRC-20 &amp; ERC-20)</span>
+          <span class="crypto-tag">USDC (TRC-20 &amp; ERC-20)</span>
+          <span class="crypto-tag">ETH</span>
+          <span class="crypto-tag">BTC</span>
+        </div>
+      </div>
+
+      <div class="remote-card">
+        <div class="remote-top">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted)">ACTIVE DEVICE</div>
+            <div style="font-weight:700;font-size:16px">CardiPulse Pro — Link #PC-804</div>
+          </div>
+          <div class="remote-status">
+            <span class="pulse-dot"></span>
+            <span id="linkStateText">Remote Ready</span>
+          </div>
+        </div>
+
+        <div class="wave-box" id="waveBox" aria-hidden="true"></div>
+
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn active" data-mode="Steady Wave" onclick="selectMode(this)">Steady Wave</button>
+          <button class="mode-btn" data-mode="Heartbeat Sync" onclick="selectMode(this)">Heartbeat Sync</button>
+          <button class="mode-btn" data-mode="Tease &amp; Escalate" onclick="selectMode(this)">Tease &amp; Escalate</button>
+          <button class="mode-btn" data-mode="Music Pulse" onclick="selectMode(this)">Music Pulse</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Remote Intensity</span>
+            <strong id="intensityVal">65%</strong>
+          </div>
+          <input type="range" id="intensitySlider" min="0" max="100" value="65" oninput="updateIntensity(this.value)" />
+        </div>
+
+        <div class="remote-link-box">
+          <input type="text" id="partnerLinkInput" value="https://playcardi.app/r/session-9f4k-live" readonly />
+          <button class="btn btn-secondary btn-sm" onclick="copyPartnerLink()">Copy Link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section id="catalog">
+      <div class="section-head">
+        <div>
+          <h2>Signature Collection</h2>
+          <p>Whisper-quiet motors, body-safe platinum silicone, and instant remote-control pairing.</p>
+        </div>
+        <div class="filter-tabs" id="filterTabs">
+          <button class="tab-btn active" onclick="filterProducts('all', this)">All</button>
+          <button class="tab-btn" onclick="filterProducts('remote', this)">Remote Controlled</button>
+          <button class="tab-btn" onclick="filterProducts('couples', this)">Couples</button>
+          <button class="tab-btn" onclick="filterProducts('crop', this)">Bunny &amp; Crop Play</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- Crypto Payment Gateway -->
+    <section id="crypto-pay">
+      <div class="section-head">
+        <div>
+          <h2>Direct Crypto Checkout</h2>
+          <p>Pay with <strong>USDT</strong> and <strong>USDC</strong> on <strong>TRC-20</strong> or <strong>ERC-20</strong>, plus native <strong>ETH</strong> and <strong>BTC</strong>—zero bank statement descriptors.</p>
+        </div>
+      </div>
+
+      <div class="crypto-panel">
+        <div>
+          <div style="font-size:13px;color:var(--text-muted);font-weight:600">1. SELECT ASSET</div>
+          <div class="asset-list" id="assetList">
+            <button class="asset-btn active" data-asset="USDT" onclick="selectAsset('USDT', this)">
+              <div class="asset-symbol">USDT</div>
+              <div class="asset-net">Tether USD • TRC-20 / ERC-20</div>
+            </button>
+            <button class="asset-btn" data-asset="USDC" onclick="selectAsset('USDC', this)">
+              <div class="asset-symbol">USDC</div>
+              <div class="asset-net">USD Coin • TRC-20 / ERC-20</div>
+            </button>
+            <button class="asset-btn" data-asset="ETH" onclick="selectAsset('ETH', this)">
+              <div class="asset-symbol">ETH</div>
+              <div class="asset-net">Ethereum Mainnet</div>
+            </button>
+            <button class="asset-btn" data-asset="BTC" onclick="selectAsset('BTC', this)">
+              <div class="asset-symbol">BTC</div>
+              <div class="asset-net">Bitcoin Network</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="deposit-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted)">SELECTED PAYMENT CHANNEL</div>
+              <div style="font-size:19px;font-weight:800" id="selectedAssetTitle">USDT (Tether) Checkout</div>
+            </div>
+            <div style="font-size:13px;color:#67e8f9;font-weight:700" id="estimatedCryptoAmount">Est. 129.00 USDT (TRC-20)</div>
+          </div>
+
+          <div class="network-pills" id="networkPills">
+            <button class="net-pill active" onclick="selectNetwork('TRC-20', this)">TRC-20</button>
+            <button class="net-pill" onclick="selectNetwork('ERC-20', this)">ERC-20</button>
+          </div>
+
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">Deposit Address</div>
+          <div class="addr-row">
+            <span id="depositAddress">TPlayCardiTRC20x8kL4nP9qR2vW6yZ3mB7jH</span>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="copyDepositAddress()">Copy Address</button>
+            <button class="btn btn-secondary btn-sm" onclick="simulateTxConfirm()">Simulate On-Chain Confirm</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:12px" id="txNotice">
+            Always verify that your sending wallet network matches TRC-20 or ERC-20 before transferring USDT or USDC.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Stack -->
+    <section>
+      <div class="grid-3">
+        <div class="info-card">
+          <h3>Discreet Billing &amp; Packaging</h3>
+          <p>Plain unbranded outer boxes and crypto settlement with zero adult keywords on billing statements or shipping labels.</p>
+        </div>
+        <div class="info-card">
+          <h3>Remote Link Security</h3>
+          <p>Tokenized session links let partners control patterns live from anywhere and revoke access with a single tap.</p>
+        </div>
+        <div class="info-card">
+          <h3>GitHub + Vercel + Supabase</h3>
+          <p>Push storefront &amp; admin updates to GitHub, preview &amp; deploy on Vercel, and persist products, crypto orders &amp; sub-agents in Supabase.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Panel + Sub-Agent Spawner -->
+    <section id="admin-panel">
+      <div class="section-head">
+        <div>
+          <h2>PlayCardi Admin &amp; Sub-Agent Orchestrator</h2>
+          <p>Manage remote-toy orders, verify TRC-20/ERC-20/ETH/BTC settlements, and spawn autonomous sub-agents for store operations.</p>
+        </div>
+      </div>
+
+      <div class="admin-shell">
+        <div class="admin-header">
+          <div>
+            <span class="agent-role">ADMIN WORKSPACE • SUPABASE SYNC READY</span>
+            <h3 style="font-size:20px;margin-top:4px">Operations Control &amp; Sub-Agent Fleet</h3>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="runAllSubAgents()">Run All Sub-Agents Now</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Remote Sessions</div>
+            <div class="kpi-val" id="kpiSessions">148</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Crypto Volume (24h)</div>
+            <div class="kpi-val">$18,420</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Discreet Dispatch Rate</div>
+            <div class="kpi-val">99.8%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Sub-Agents</div>
+            <div class="kpi-val" id="kpiAgents">3</div>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <form class="subagent-form" onsubmit="spawnSubAgent(event)">
+            <h4 style="font-size:16px;margin-bottom:4px">Spawn New Sub-Agent</h4>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Create a dedicated worker agent for orders, crypto confirmations, or remote-link support.</p>
+
+            <div class="field">
+              <label for="agentName">Sub-Agent Name</label>
+              <input type="text" id="agentName" placeholder="e.g. TRC20-Settlement-Watcher" required />
+            </div>
+
+            <div class="field">
+              <label for="agentRole">Specialization</label>
+              <select id="agentRole">
+                <option value="Crypto Watcher">Crypto Watcher (USDT / USDC / ETH / BTC)</option>
+                <option value="Remote Link Guard">Remote Link Guard (Session &amp; Privacy)</option>
+                <option value="Discreet Fulfillment">Discreet Fulfillment &amp; Inventory</option>
+                <option value="VIP Concierge">VIP Concierge &amp; Retention</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="agentRule">Execution Rule / Objective</label>
+              <input type="text" id="agentRule" placeholder="e.g. Flag TRC-20 & ERC-20 transfers after 12 confirmations" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%">+ Spawn Sub-Agent</button>
+          </form>
+
+          <div>
+            <h4 style="font-size:16px;margin-bottom:12px">Running Sub-Agents</h4>
+            <div class="agent-list" id="agentList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section>
+      <div class="newsletter-box">
+        <div>
+          <h3>Unlock 15% Off + Early Remote Firmware Drops</h3>
+          <p style="font-size:13px;color:var(--text-muted)">Private dispatches only. Zero spam, zero third-party tracking.</p>
+        </div>
+        <form class="newsletter-form" onsubmit="subscribeVip(event)">
+          <input type="email" id="vipEmail" placeholder="you@domain.com" required />
+          <button type="submit" class="btn btn-primary">Join VIP List</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Bag Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" onclick="handleBackdropClick(event)">
+    <div class="drawer">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Your Bag</h3>
+          <button class="btn btn-secondary btn-sm" onclick="toggleCart(false)">Close</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:16px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-weight:700">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">$0.00</span>
+        </div>
+        <a href="#crypto-pay" class="btn btn-primary" style="width:100%" onclick="toggleCart(false)">Proceed to Crypto Checkout</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div><strong>PlayCardi</strong> • Remote-Controlled Pleasure &amp; Crypto Commerce</div>
+      <div>18+ Only • Discreet Global Shipping • GitHub + Vercel + Supabase Ready</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: "cardi-pulse-pro",
+        name: "CardiPulse Pro Wand",
+        category: "remote",
+        catLabel: "Remote Controlled",
+        price: 129,
+        remote: true,
+        desc: "Dual-motor silicone wand with live partner link, 8 rhythm modes, and whisper-quiet 42dB acoustic design."
+      },
+      {
+        id: "bunny-sync-bullet",
+        name: "BunnySync Remote Bullet",
+        category: "remote",
+        catLabel: "Remote Controlled",
+        price: 89,
+        remote: true,
+        desc: "Pocket-sized remote vibrator controlled via encrypted web link or music beat—built for discreet outings."
+      },
+      {
+        id: "duo-wave-bridge",
+        name: "DuoWave Couples Bridge",
+        category: "couples",
+        catLabel: "Couples",
+        price: 149,
+        remote: true,
+        desc: "Ergonomic wearable couple stimulator with synchronized long-distance control and IPX7 waterproof finish."
+      },
+      {
+        id: "velvet-bunny-crop",
+        name: "Velvet Bunny Tease Crop",
+        category: "crop",
+        catLabel: "Bunny & Crop Play",
+        price: 64,
+        remote: false,
+        desc: "Supple vegan leather riding crop with a soft faux-fur bunny tail popper and braided wrist loop."
+      }
+    ];
+
+    const CRYPTO_CONFIG = {
+      USDT: {
+        title: "USDT (Tether) Checkout",
+        networks: {
+          "TRC-20": "TPlayCardiTRC20x8kL4nP9qR2vW6yZ3mB7jH",
+          "ERC-20": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
+        }
+      },
+      USDC: {
+        title: "USDC (USD Coin) Checkout",
+        networks: {
+          "ERC-20": "0x89205A3A3b2A69De6Dbf7f01ED13B2108B2c43e7",
+          "TRC-20": "TPlayCardiUSDC9mK2pL5xQ8wR4tY7nB3vH6z"
+        }
+      },
+      ETH: {
+        title: "ETH (Ethereum) Checkout",
+        networks: {
+          "ERC-20 Mainnet": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+        }
+      },
+      BTC: {
+        title: "BTC (Bitcoin) Checkout",
+        networks: {
+          "BTC SegWit": "bc1qplaycardi9x8m7n6p5q4r3s2t1u0vwxyz9876"
+        }
+      }
+    };
+
+    const SUB_AGENTS = [
+      {
+        id: "ag-1",
+        name: "Crypto-Tx-Verificator",
+        role: "Crypto Watcher",
+        rule: "Monitors USDT & USDC on TRC-20 / ERC-20 plus ETH & BTC deposits and marks orders paid.",
+        status: "Active",
+        lastLog: "Verified 2x TRC-20 USDT settlements & 1x ERC-20 USDC order."
+      },
+      {
+        id: "ag-2",
+        name: "Remote-Session-Guard",
+        role: "Remote Link Guard",
+        rule: "Rotates partner control tokens and enforces auto-timeout when remote sessions end.",
+        status: "Active",
+        lastLog: "148 active remote sessions healthy; 0 unauthorized link attempts."
+      },
+      {
+        id: "ag-3",
+        name: "Discreet-Pack-Router",
+        role: "Discreet Fulfillment",
+        rule: "Assigns unbranded outer cartons and generates neutral customs labels for global orders.",
+        status: "Active",
+        lastLog: "Queued 19 discreet parcels with zero brand wording on outer box."
+      }
+    ];
+
+    let cart = [
+      { ...PRODUCTS[0], qty: 1 }
+    ];
+    let currentAsset = "USDT";
+    let currentNetwork = "TRC-20";
+    let waveTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function confirmAge(allowed) {
+      if (!allowed) {
+        document.querySelector(".age-card").innerHTML = `
+          <h2>Access Restricted</h2>
+          <p>You must be 18 or older to view PlayCardi.</p>
+        `;
+        return;
+      }
+      document.getElementById("ageGate").classList.add("hidden");
+    }
+
+    function initWaveBars() {
+      const box = document.getElementById("waveBox");
+      box.innerHTML = "";
+      for (let i = 0; i < 28; i++) {
+        const bar = document.createElement("div");
+        bar.className = "wave-bar";
+        bar.style.height = "25%";
+        box.appendChild(bar);
+      }
+      startWaveAnimation();
+    }
+
+    function startWaveAnimation() {
+      clearInterval(waveTimer);
+      waveTimer = setInterval(() => {
+        const intensity = Number(document.getElementById("intensitySlider").value) / 100;
+        const bars = document.querySelectorAll(".wave-bar");
+        const t = Date.now() / 220;
+        bars.forEach((bar, idx) => {
+          const wave = (Math.sin(t + idx * 0.45) + 1) * 0.5;
+          const pct = Math.max(10, Math.min(98, Math.round((15 + wave * 75) * (0.25 + intensity * 0.85))));
+          bar.style.height = pct + "%";
+        });
+      }, 150);
+    }
+
+    function selectMode(btn) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("linkStateText").textContent = btn.dataset.mode;
+      showToast("Remote mode switched to: " + btn.dataset.mode);
+    }
+
+    function updateIntensity(val) {
+      document.getElementById("intensityVal").textContent = val + "%";
+    }
+
+    function generateInviteLink() {
+      const code = Math.random().toString(36).substring(2, 7);
+      const url = `https://playcardi.app/r/live-${code}`;
+      document.getElementById("partnerLinkInput").value = url;
+      showToast("New partner remote-control link generated");
+    }
+
+    function copyPartnerLink() {
+      const input = document.getElementById("partnerLinkInput");
+      navigator.clipboard?.writeText(input.value);
+      showToast("Partner control link copied");
+    }
+
+    function renderProducts(filter = "all") {
+      const grid = document.getElementById("productGrid");
+      const list = filter === "all" ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+      grid.innerHTML = list.map(p => `
+        <article class="product-card">
+          <div>
+            <div class="product-visual">
+              ${p.remote ? `<span class="badge-remote">REMOTE LINK READY</span>` : ""}
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                <rect x="14" y="14" width="36" height="36" rx="14" fill="rgba(255,77,166,0.18)" stroke="#FF5CA8" stroke-width="2"/>
+                <circle cx="32" cy="32" r="8" fill="#22D3EE" opacity="0.85"/>
+              </svg>
+            </div>
+            <div class="product-cat">${p.catLabel}</div>
+            <div class="product-title">${p.name}</div>
+            <p class="product-desc">${p.desc}</p>
+          </div>
+          <div class="product-foot">
+            <span class="price">$${p.price}.00</span>
+            <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')">Add to Bag</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function filterProducts(cat, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProducts(cat);
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1 });
+      }
+      renderCart();
+      showToast(`${prod.name} added to bag`);
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const countEl = document.getElementById("cartCount");
+      const itemsEl = document.getElementById("cartItems");
+      const subtotalEl = document.getElementById("cartSubtotal");
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+      countEl.textContent = totalQty;
+      subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+      updateCryptoEstimate(subtotal);
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p style="color:var(--text-muted);font-size:14px">Your bag is empty.</p>`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:700;font-size:14px">${item.name}</div>
+            <div style="font-size:12px;color:var(--text-muted)">$${item.price}.00 each</div>
+          </div>
+          <div class="qty-box">
+            <button class="btn btn-secondary btn-sm" onclick="changeQty('${item.id}', -1)">-</button>
+            <span style="font-weight:700;min-width:18px;text-align:center">${item.qty}</span>
+            <button class="btn btn-secondary btn-sm" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartBackdrop").classList.toggle("open", open);
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "cartBackdrop") toggleCart(false);
+    }
+
+    function selectAsset(asset, btn) {
+      currentAsset = asset;
+      document.querySelectorAll(".asset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const cfg = CRYPTO_CONFIG[asset];
+      const nets = Object.keys(cfg.networks);
+      currentNetwork = nets[0];
+      document.getElementById("selectedAssetTitle").textContent = cfg.title;
+
+      const pillsEl = document.getElementById("networkPills");
+      pillsEl.innerHTML = nets.map((net, idx) => `
+        <button class="net-pill ${idx === 0 ? "active" : ""}" onclick="selectNetwork('${net}', this)">${net}</button>
+      `).join("");
+
+      document.getElementById("depositAddress").textContent = cfg.networks[currentNetwork];
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      updateCryptoEstimate(subtotal);
+    }
+
+    function selectNetwork(net, btn) {
+      currentNetwork = net;
+      document.querySelectorAll(".net-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("depositAddress").textContent = CRYPTO_CONFIG[currentAsset].networks[net];
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      updateCryptoEstimate(subtotal);
+      showToast(`Network set to ${currentAsset} (${net})`);
+    }
+
+    function updateCryptoEstimate(usdAmount) {
+      const rateMap = { USDT: 1, USDC: 1, ETH: 0.00031, BTC: 0.000011 };
+      const val = (usdAmount * (rateMap[currentAsset] || 1)).toFixed(currentAsset === "USDT" || currentAsset === "USDC" ? 2 : 6);
+      document.getElementById("estimatedCryptoAmount").textContent = `Est. ${val} ${currentAsset} (${currentNetwork})`;
+    }
+
+    function copyDepositAddress() {
+      const addr = document.getElementById("depositAddress").textContent;
+      navigator.clipboard?.writeText(addr);
+      showToast(`Copied ${currentAsset} (${currentNetwork}) address`);
+    }
+
+    function simulateTxConfirm() {
+      document.getElementById("txNotice").textContent =
+        `Confirmed: Demo ${currentAsset} (${currentNetwork}) transfer detected. Order queued for discreet dispatch & remote link activation.`;
+      showToast(`${currentAsset} (${currentNetwork}) payment simulated`);
+    }
+
+    function renderSubAgents() {
+      const listEl = document.getElementById("agentList");
+      document.getElementById("kpiAgents").textContent = SUB_AGENTS.length;
+      listEl.innerHTML = SUB_AGENTS.map(ag => `
+        <div class="agent-item">
+          <div>
+            <span class="agent-role">${ag.role}</span>
+            <div class="agent-name">${ag.name}</div>
+            <div class="agent-meta">${ag.rule}</div>
+            <div class="agent-log">${ag.lastLog}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="runSingleAgent('${ag.id}')">Run Task</button>
+        </div>
+      `).join("");
+    }
+
+    function spawnSubAgent(e) {
+      e.preventDefault();
+      const name = document.getElementById("agentName").value.trim();
+      const role = document.getElementById("agentRole").value;
+      const rule = document.getElementById("agentRule").value.trim();
+      if (!name || !rule) return;
+
+      SUB_AGENTS.unshift({
+        id: "ag-" + Date.now(),
+        name,
+        role,
+        rule,
+        status: "Active",
+        lastLog: `Spawned and initialized in Supabase queue at ${new Date().toLocaleTimeString()}.`
+      });
+
+      e.target.reset();
+      renderSubAgents();
+      showToast(`Sub-agent "${name}" spawned`);
+    }
+
+    function runSingleAgent(id) {
+      const ag = SUB_AGENTS.find(a => a.id === id);
+      if (!ag) return;
+      ag.lastLog = `Executed cycle at ${new Date().toLocaleTimeString()} — all checks passed.`;
+      renderSubAgents();
+      showToast(`${ag.name} completed task`);
+    }
+
+    function runAllSubAgents() {
+      const now = new Date().toLocaleTimeString();
+      SUB_AGENTS.forEach(ag => {
+        ag.lastLog = `Batch sync completed at ${now} across GitHub/Vercel/Supabase pipeline.`;
+      });
+      renderSubAgents();
+      showToast("All sub-agents executed");
+    }
+
+    function subscribeVip(e) {
+      e.preventDefault();
+      const email = document.getElementById("vipEmail").value.trim();
+      if (!email) return;
+      e.target.reset();
+      showToast("VIP code CARDI15 activated for " + email);
+    }
+
+    initWaveBars();
+    renderProducts("all");
+    renderCart();
+    renderSubAgents();
+  </script>
+</body>
+</html>
