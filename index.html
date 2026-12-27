@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayCardi — Playful Intimate Wellness &amp; Pleasure Objects</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090d',
+            surface: '#12121a',
+            surfaceElev: '#1a1a26',
+            hotpink: '#ff2e93',
+            violetglow: '#8b5cf6',
+          },
+          boxShadow: {
+            neonPink: '0 0 24px rgba(255, 46, 147, 0.35)',
+            neonViolet: '0 0 28px rgba(139, 92, 246, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbar and subtle background glow */
+    html {
+      scroll-behavior: smooth;
+      background-color: #09090d;
+      color: #f8fafc;
+    }
+    body {
+      overflow-x: hidden;
+    }
+    .hero-mesh {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 46, 147, 0.22), transparent 45%),
+        radial-gradient(circle at 82% 28%, rgba(139, 92, 246, 0.22), transparent 48%),
+        linear-gradient(180deg, rgba(18, 18, 26, 0.65) 0%, rgba(9, 9, 13, 1) 100%);
+    }
+    .drawer-transition {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-100 font-sans antialiased selection:bg-hotpink selection:text-white">
+  <!-- Live Status Banner / Toast Container (replaces alert/confirm) -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-md w-full px-4 py-3 rounded-2xl bg-surfaceElev border border-hotpink/50 shadow-neonPink text-sm text-white flex items-center justify-between gap-3" role="status" aria-live="polite">
+    <span id="toast-message" class="font-medium"></span>
+    <button id="toast-close" type="button" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Dismiss notification">
+      &times;
+    </button>
+  </div>
+
+  <!-- 18+ Age Gate Modal -->
+  <div id="age-gate-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+    <div class="w-full max-w-md rounded-3xl bg-surface border border-white/15 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-hotpink/20 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-20 -left-20 w-48 h-48 rounded-full bg-violetglow/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col items-center text-center">
+        <!-- Custom PlayCardi Logo Mark -->
+        <div class="mb-5 flex items-center gap-3">
+          <svg class="w-12 h-12 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="modalPinkGrad" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff4da6" />
+                <stop offset="100%" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="29" fill="#171724" stroke="url(#modalPinkGrad)" stroke-width="2.5" />
+            <!-- Bunny Ears -->
+            <path d="M24 24C21 13 23 6 26.5 6.5C29.5 7 29.5 16 28 24" fill="url(#modalPinkGrad)" />
+            <path d="M35 24C37 13 40 7 43 8C45.5 9 43 18 39 25" fill="url(#modalPinkGrad)" />
+            <!-- Stylized Bunny Girl Silhouette -->
+            <circle cx="31.5" cy="29" r="6.5" fill="#f8fafc" />
+            <!-- Choker & Collar Accent -->
+            <path d="M27.5 35.5H35.5" stroke="#ff2e93" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Torso / Corset Silhouette -->
+            <path d="M25.5 37.5C27.5 41 26.5 45 24.5 50.5H38.5C36.5 45 35.5 41 37.5 37.5H25.5Z" fill="#f8fafc" />
+            <!-- Playful Riding Crop / Whip -->
+            <path d="M38 41L50 28" stroke="#ff2e93" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M50 28C53.5 31 54.5 35.5 52 39.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            <circle cx="52" cy="40" r="2" fill="#ff2e93" />
+          </svg>
+          <span class="text-2xl font-extrabold tracking-tight text-white">
+            Play<span class="text-hotpink">Cardi</span>
+          </span>
+        </div>
+
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-hotpink/15 text-hotpink border border-hotpink/30 mb-3">
+          Adults Only &bull; 18+
+        </span>
+        <h2 id="age-gate-title" class="text-2xl font-bold text-white mb-2">
+          Verify Your Age to Enter
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-6">
+          PlayCardi curates intimate wellness objects, body-safe pleasure toys, and playful accessories intended strictly for consenting adults aged 18 and older.
+        </p>
+
+        <div class="w-full flex flex-col sm:flex-row gap-3">
+          <button id="confirm-age-btn" type="button" class="w-full sm:flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-hotpink to-violetglow text-white font-semibold text-sm shadow-neonPink hover:opacity-95 active:scale-[0.99] transition">
+            I am 18+ — Enter Store
+          </button>
+          <button id="exit-age-btn" type="button" class="w-full sm:w-auto py-3 px-5 rounded-2xl bg-surfaceElev border border-white/15 text-slate-300 font-medium text-sm hover:bg-white/10 hover:text-white transition">
+            Exit
+          </button>
+        </div>
+
+        <p id="age-exit-notice" class="hidden mt-4 text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2 w-full">
+          You must be 18 or older to browse PlayCardi. Please close this tab or select "I am 18+ — Enter Store" if eligible.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 w-full bg-obsidian/85 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-4">
+      <!-- Brand Logo + Wordmark -->
+      <a href="#" class="flex items-center gap-2.5 group shrink-0">
+        <svg class="w-9 h-9 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="navBrandGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2e93" />
+              <stop offset="100%" stop-color="#8b5cf6" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#14141f" stroke="url(#navBrandGrad)" stroke-width="2.5" />
+          <!-- Animated Bunny Ears -->
+          <path d="M23.5 24C20.5 13 22.5 6 26.5 6.5C29.5 7 29.5 16 28 24" fill="url(#navBrandGrad)" />
+          <path d="M35 24C37 13 40 7 43 8C45.5 9 43 18 39 25" fill="url(#navBrandGrad)" />
+          <!-- Bunny Girl Head & Corset Silhouette -->
+          <circle cx="31.5" cy="29" r="6.5" fill="#ffffff" />
+          <path d="M27.5 35.5H35.5" stroke="#ff2e93" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M25.5 37.5C27.5 41 26.5 45 24.5 50.5H38.5C36.5 45 35.5 41 37.5 37.5H25.5Z" fill="#ffffff" />
+          <!-- Riding Crop / Whip -->
+          <path d="M38 41L50 28" stroke="#ff2e93" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M50 28C53.5 31 54.5 35.5 52 39.5" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" fill="none" />
+          <circle cx="52" cy="40" r="2.2" fill="#ff2e93" />
+        </svg>
+        <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+          Play<span class="text-hotpink">Cardi</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300" aria-label="Primary Navigation">
+        <a href="#shop" class="hover:text-white transition">Shop All</a>
+        <a href="#trust" class="hover:text-white transition">Discreet &amp; Safe</a>
+        <a href="#newsletter" class="hover:text-white transition">VIP Club</a>
+        <a href="#architecture" class="hover:text-white transition">Stack</a>
+      </nav>
+
+      <!-- Bag Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="open-bag-btn" type="button" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surfaceElev hover:bg-white/15 border border-white/15 text-sm font-semibold text-white transition" aria-label="Open shopping bag">
+          <svg class="w-4 h-4 text-hotpink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 01-8 0" />
+          </svg>
+          <span>Bag</span>
+          <span id="header-bag-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-hotpink text-white">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Quick Links Bar -->
+    <div class="flex md:hidden items-center justify-around border-t border-white/10 bg-surface/90 text-xs font-medium text-slate-300 py-2 px-2">
+      <a href="#shop" class="py-1 px-2 rounded-lg hover:text-white">Shop All</a>
+      <a href="#trust" class="py-1 px-2 rounded-lg hover:text-white">Discreet &amp; Safe</a>
+      <a href="#newsletter" class="py-1 px-2 rounded-lg hover:text-white">VIP Club</a>
+      <a href="#architecture" class="py-1 px-2 rounded-lg hover:text-white">Stack</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-mesh border-b border-white/10 py-14 sm:py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surfaceElev border border-hotpink/35 text-xs font-semibold text-pink-200 mb-5">
+              <span class="w-2 h-2 rounded-full bg-hotpink animate-pulse"></span>
+              <span>Unapologetic Pleasure &bull; Plain-Box Discreet Delivery</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.08] mb-5">
+              Bold Play.<br />
+              <span class="bg-gradient-to-r from-hotpink via-pink-400 to-violetglow bg-clip-text text-transparent">
+                Elevated Intimacy.
+              </span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-8">
+              PlayCardi pairs cheeky bunny-club attitude with whisper-quiet motors, body-safe platinum silicone, and tactile play accessories designed for solo exploration and electric nights together.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+              <a href="#shop" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-hotpink to-violetglow text-white font-semibold text-sm sm:text-base shadow-neonPink hover:opacity-95 transition">
+                <span>Shop the Collection</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#trust" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-surfaceElev hover:bg-white/10 border border-white/15 text-slate-200 font-medium text-sm sm:text-base transition">
+                Why PlayCardi
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Emblem Showcase Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-surface/90 border border-white/15 p-6 sm:p-8 shadow-neonViolet relative overflow-hidden">
+              <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-violetglow/25 blur-2xl pointer-events-none"></div>
+              <div class="relative z-10 flex flex-col items-center text-center">
+                <svg class="w-36 h-36 sm:w-44 sm:h-44 mb-4 drop-shadow-[0_0_22px_rgba(255,46,147,0.35)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PlayCardi animated bunny girl holding a riding crop emblem">
+                  <defs>
+                    <linearGradient id="heroCardGrad" x1="14" y1="10" x2="106" y2="110" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#ff2e93" />
+                      <stop offset="100%" stop-color="#8b5cf6" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="54" fill="#12121d" stroke="url(#heroCardGrad)" stroke-width="3" />
+                  <circle cx="60" cy="60" r="47" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+                  <!-- Bunny Ears -->
+                  <path d="M44 45C39 24 43 10 50 11.5C56 12.5 55.5 29 52.5 45" fill="url(#heroCardGrad)" />
+                  <path d="M65 45C69 24 75 12 80.5 14C85 16 80 33 72.5 46" fill="url(#heroCardGrad)" />
+                  <!-- Inner Ear Highlights -->
+                  <path d="M47 43C45 29 47 18 50 18.5C52 19 51.5 31 50 43" fill="#ffd6ea" opacity="0.65" />
+                  <path d="M68.5 43C71 29 75 20 78 21C79.5 22 76.5 33 71.5 44" fill="#ffd6ea" opacity="0.65" />
+                  <!-- Stylized Bunny Girl Head -->
+                  <circle cx="59" cy="54" r="12" fill="#f8fafc" />
+                  <!-- Playful Eyes & Cheek Blush -->
+                  <circle cx="55.5" cy="53.5" r="1.6" fill="#09090d" />
+                  <circle cx="63.5" cy="53.5" r="1.6" fill="#09090d" />
+                  <ellipse cx="53" cy="57" rx="2.4" ry="1.3" fill="#ff2e93" opacity="0.65" />
+                  <ellipse cx="65.5" cy="57" rx="2.4" ry="1.3" fill="#ff2e93" opacity="0.65" />
+                  <path d="M57.5 57.5C58.8 59 60.2 59 61.5 57.5" stroke="#09090d" stroke-width="1.5" stroke-linecap="round" />
+                  <!-- Choker -->
+                  <path d="M52 66.5H66" stroke="#ff2e93" stroke-width="3.2" stroke-linecap="round" />
+                  <circle cx="59" cy="66.5" r="1.6" fill="#ffffff" />
+                  <!-- Corset Silhouette -->
+                  <path d="M48 70C51.5 76.5 49.5 84 46 94.5H72C68.5 84 66.5 76.5 70 70H48Z" fill="#f8fafc" />
+                  <path d="M54 73L59 83L64 73" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                  <!-- Riding Crop / Whip -->
+                  <path d="M70.5 76L94 50" stroke="#ff2e93" stroke-width="4" stroke-linecap="round" />
+                  <path d="M94 50C101 56 103 65 98 73" stroke="#a78bfa" stroke-width="2.8" stroke-linecap="round" fill="none" />
+                  <circle cx="97.5" cy="74" r="3.2" fill="#ff2e93" />
+                </svg>
+                <p class="text-xs font-semibold uppercase tracking-widest text-hotpink mb-1">Signature Mascot</p>
+                <h2 class="text-lg font-bold text-white mb-2">Bunny Club Edition</h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Crafted for expressive nights, tactile contrast, and effortless confidence—shipped in unmarked packaging with zero clues on the label.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog & Category Filter Section -->
+    <section id="shop" class="py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-hotpink mb-2">Curated Catalog</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Explore PlayCardi</h2>
+          </div>
+          <p class="text-sm text-slate-400 max-w-md">
+            Body-safe materials, USB-C rechargeable power, and whisper-quiet engineering across every mood.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="category-filters" class="flex flex-wrap items-center gap-2.5 mb-10" role="tablist" aria-label="Product categories">
+          <button type="button" data-category="All" class="category-btn active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-hotpink to-violetglow text-white shadow-neonPink transition">
+            All
+          </button>
+          <button type="button" data-category="Vibrators" class="category-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surfaceElev hover:bg-white/10 text-slate-300 border border-white/10 transition">
+            Vibrators
+          </button>
+          <button type="button" data-category="Couples" class="category-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surfaceElev hover:bg-white/10 text-slate-300 border border-white/10 transition">
+            Couples
+          </button>
+          <button type="button" data-category="Play & Bondage" class="category-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surfaceElev hover:bg-white/10 text-slate-300 border border-white/10 transition">
+            Play &amp; Bondage
+          </button>
+          <button type="button" data-category="Care & Lubes" class="category-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surfaceElev hover:bg-white/10 text-slate-300 border border-white/10 transition">
+            Care &amp; Lubes
+          </button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Populated dynamically via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Discreet Shipping & Body-Safe Materials Trust Bar -->
+    <section id="trust" class="py-14 sm:py-16 bg-surface border-y border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="text-xs font-bold uppercase tracking-widest text-violetglow mb-2">Peace of Mind Built In</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Discreet by Default. Body-Safe Always.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-obsidian border border-white/10 p-6">
+            <div class="w-11 h-11 rounded-2xl bg-hotpink/15 border border-hotpink/30 text-hotpink flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">100% Discreet Shipping</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Every order arrives in an unmarked box with a neutral billing descriptor—zero logos or product hints on the outside.
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-obsidian border border-white/10 p-6">
+            <div class="w-11 h-11 rounded-2xl bg-violetglow/15 border border-violetglow/30 text-violetglow flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Body-Safe Platinum Silicone</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Non-porous, phthalate-free, and silky-smooth finishes formulated for sensitive skin and effortless sanitization.
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-obsidian border border-white/10 p-6">
+            <div class="w-11 h-11 rounded-2xl bg-pink-500/15 border border-pink-400/30 text-pink-300 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Whisper-Quiet &amp; Rechargeable</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Precision multi-speed motors under 45 dB paired with magnetic USB-C charging so you never run out of spark.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter Signup Section -->
+    <section id="newsletter" class="py-14 sm:py-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-br from-surfaceElev via-surface to-obsidian border border-white/15 p-7 sm:p-11 text-center relative overflow-hidden">
+          <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-hotpink/15 blur-3xl pointer-events-none"></div>
+          <div class="relative z-10">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-violetglow/20 text-purple-200 border border-violetglow/35 mb-3">
+              Bunny Club Dispatch
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+              Unlock 15% Off Your First PlayCardi Order
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto mb-6">
+              Get early access to limited drops, aftercare guides, and members-only promos—delivered privately to your inbox.
+            </p>
+
+            <form id="newsletter-form" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+              <label for="newsletter-email" class="sr-only">Email address</label>
+              <input id="newsletter-email" type="email" required placeholder="you@example.com" class="flex-1 px-4 py-3.5 rounded-2xl bg-obsidian border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-hotpink transition" />
+              <button type="submit" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-hotpink to-violetglow text-white font-semibold text-sm shadow-neonPink hover:opacity-95 transition shrink-0">
+                Join VIP List
+              </button>
+            </form>
+            <p id="newsletter-feedback" class="hidden mt-4 text-sm font-medium text-emerald-300"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with GitHub + Vercel + Supabase Architecture Readiness -->
+  <footer id="architecture" class="bg-surface border-t border-white/10 pt-14 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+        <div class="lg:col-span-5">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="text-xl font-extrabold tracking-tight text-white">
+              Play<span class="text-hotpink">Cardi</span>
+            </span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">18+ Intimate Wellness</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed mb-4">
+            Playful design, body-safe materials, and discreet fulfillment engineered for modern adult wellness storefronts.
+          </p>
+          <p class="text-xs text-slate-400">
+            &copy; <span id="current-year">2026</span> PlayCardi. All rights reserved. Intended for consenting adults 18+.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl bg-obsidian border border-white/10 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-white">
+                Deployment &amp; Backend Architecture Blueprint
+              </h3>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Ready for GitHub + Vercel + Supabase
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              Structured to connect cleanly with your three-part stack:
+            </p>
+            <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <li class="rounded-xl bg-surface p-3.5 border border-white/10">
+                <p class="font-bold text-white mb-1">1. GitHub</p>
+                <p class="text-slate-300 leading-relaxed">Version control, pull request reviews, and automated CI checks for storefront &amp; catalog updates.</p>
+              </li>
+              <li class="rounded-xl bg-surface p-3.5 border border-white/10">
+                <p class="font-bold text-hotpink mb-1">2. Vercel</p>
+                <p class="text-slate-300 leading-relaxed">Global edge hosting, preview deployments per branch, and environment variables for public/secret keys.</p>
+              </li>
+              <li class="rounded-xl bg-surface p-3.5 border border-white/10">
+                <p class="font-bold text-violetglow mb-1">3. Supabase</p>
+                <p class="text-slate-300 leading-relaxed">Postgres database for products, orders, &amp; newsletter signups, plus Auth &amp; Row-Level Security.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Shopping Bag Drawer Backdrop -->
+  <div id="bag-backdrop" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200" aria-hidden="true"></div>
+
+  <!-- Slide-Over Shopping Bag Drawer -->
+  <aside id="bag-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-surface border-l border-white/15 shadow-2xl flex flex-col translate-x-full drawer-transition" role="dialog" aria-modal="true" aria-labelledby="bag-drawer-title">
+    <!-- Drawer Header -->
+    <div class="px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <h2 id="bag-drawer-title" class="text-lg font-bold text-white">Your Play Bag</h2>
+        <span id="drawer-item-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-hotpink/20 text-hotpink">0 items</span>
+      </div>
+      <button id="close-bag-btn" type="button" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Close shopping bag">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Discreet Note inside Bag -->
+    <div class="px-5 sm:px-6 py-2.5 bg-obsidian/70 border-b border-white/10 text-xs text-slate-300 flex items-center gap-2">
+      <span class="text-hotpink font-bold">&#10003;</span>
+      <span>Ships in an unmarked plain box with discreet billing.</span>
+    </div>
+
+    <!-- Cart Items List -->
+    <div id="bag-items-container" class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+      <!-- Populated dynamically via JavaScript -->
+    </div>
+
+    <!-- Drawer Footer: Subtotal & Checkout -->
+    <div class="p-5 sm:p-6 border-t border-white/10 bg-obsidian/80 space-y-4">
+      <div class="space-y-1.5 text-sm">
+        <div class="flex items-center justify-between text-slate-400">
+          <span>Discreet Packaging</span>
+          <span class="text-emerald-300 font-medium">Included Free</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-bold text-white pt-1">
+          <span>Subtotal</span>
+          <span id="bag-subtotal" class="text-xl text-hotpink">$0.00</span>
+        </div>
+      </div>
+
+      <button id="checkout-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-hotpink to-violetglow text-white font-semibold text-sm shadow-neonPink hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        Proceed to Discreet Checkout
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Catalog data for PlayCardi
+      const PRODUCTS = [
+        {
+          id: 'velvet-bunny-wand',
+          name: 'Velvet Bunny Wand',
+          category: 'Vibrators',
+          price: 68.0,
+          badge: 'Bestseller',
+          material: 'Platinum Silicone',
+          description: 'Flexible ergonomic head with 10 whisper-quiet vibration rhythms and magnetic USB-C charging.',
+          accent: 'from-hotpink/25 to-violetglow/20',
+          iconType: 'wand',
+        },
+        {
+          id: 'pulse-duo-ring',
+          name: 'Pulse Duo Ring',
+          category: 'Couples',
+          price: 54.0,
+          badge: 'Couples Pick',
+          material: 'Body-Safe Silicone',
+          description: 'Stretchy wearable ring engineered for shared sensation and steady, targeted stimulation during intimacy.',
+          accent: 'from-violetglow/25 to-pink-500/20',
+          iconType: 'ring',
+        },
+        {
+          id: 'cardi-satin-crop',
+          name: 'Cardi Satin Crop',
+          category: 'Play & Bondage',
+          price: 38.0,
+          badge: 'Bunny Club',
+          material: 'Vegan Leather & Suede',
+          description: 'Lightweight playful riding crop with a soft suede flap and wrist loop for gentle or spirited teasing.',
+          accent: 'from-hotpink/30 to-rose-500/15',
+          iconType: 'crop',
+        },
+        {
+          id: 'silk-water-glide',
+          name: 'Silk Water Glide (120ml)',
+          category: 'Care & Lubes',
+          price: 22.0,
+          badge: 'Silicone Safe',
+          material: 'Water-Based Formula',
+          description: 'Long-lasting, non-sticky hydration compatible with all silicone toys, latex, and sensitive skin.',
+          accent: 'from-purple-500/25 to-indigo-500/20',
+          iconType: 'drop',
+        },
+        {
+          id: 'flutter-spot-tease',
+          name: 'Flutter Spot Tease',
+          category: 'Vibrators',
+          price: 62.0,
+          badge: 'New Drop',
+          material: 'Medical-Grade Silicone',
+          description: 'Compact angled tip built for pinpoint precision, waterproof up to 1 meter for effortless shower play.',
+          accent: 'from-pink-500/25 to-violetglow/25',
+          iconType: 'spark',
+        },
+        {
+          id: 'velour-tie-set',
+          name: 'Velour Restraint Set',
+          category: 'Play & Bondage',
+          price: 44.0,
+          badge: 'Top Rated',
+          material: 'Soft Plush & Metal Clip',
+          description: 'Adjustable plush wrist cuffs and a contoured eye mask with quick-release clasps for trust-building play.',
+          accent: 'from-violetglow/25 to-hotpink/20',
+          iconType: 'cuff',
+        },
+      ];
+
+      // Application state
+      let activeCategory = 'All';
+      /** @type {Array<{ id: string, name: string, price: number, qty: number, material: string }>} */
+      let cart = [];
+
+      // DOM References
+      const ageGateModal = document.getElementById('age-gate-modal');
+      const confirmAgeBtn = document.getElementById('confirm-age-btn');
+      const exitAgeBtn = document.getElementById('exit-age-btn');
+      const ageExitNotice = document.getElementById('age-exit-notice');
+
+      const categoryButtons = Array.from(document.querySelectorAll('.category-btn'));
+      const productGrid = document.getElementById('product-grid');
+
+      const openBagBtn = document.getElementById('open-bag-btn');
+      const closeBagBtn = document.getElementById('close-bag-btn');
+      const bagBackdrop = document.getElementById('bag-backdrop');
+      const bagDrawer = document.getElementById('bag-drawer');
+      const bagItemsContainer = document.getElementById('bag-items-container');
+      const bagSubtotalEl = document.getElementById('bag-subtotal');
+      const headerBagCountEl = document.getElementById('header-bag-count');
+      const drawerItemCountEl = document.getElementById('drawer-item-count');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      const newsletterForm = document.getElementById('newsletter-form');
+      const newsletterEmail = document.getElementById('newsletter-email');
+      const newsletterFeedback = document.getElementById('newsletter-feedback');
+
+      const toastBanner = document.getElementById('toast-banner');
+      const toastMessage = document.getElementById('toast-message');
+      const toastClose = document.getElementById('toast-close');
+
+      let toastTimer = null;
+
+      /**
+       * Show a non-blocking status toast message.
+       * @param {string} msg
+       */
+      function showToast(msg) {
+        if (!toastBanner || !toastMessage) return;
+        toastMessage.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 3200);
+      }
+
+      if (toastClose) {
+        toastClose.addEventListener('click', () => {
+          toastBanner.classList.add('hidden');
+        });
+      }
+
+      /**
+       * Format currency in USD.
+       * @param {number} amount
+       * @returns {string}
+       */
+      function formatUSD(amount) {
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+        }).format(amount);
+      }
+
+      /**
+       * Render minimal geometric SVG art for each product card.
+       * @param {string} type
+       * @returns {string}
+       */
+      function getProductArt(type) {
+        switch (type) {
+          case 'wand':
+            return `<svg class="w-14 h-14 text-hotpink" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="32" cy="18" rx="12" ry="9" fill="currentColor" fill-opacity="0.2" />
+              <path d="M26 26L24 50a4 4 0 004 4h8a4 4 0 004-4l-2-24" />
+              <circle cx="32" cy="46" r="2.2" fill="currentColor" />
+            </svg>`;
+          case 'ring':
+            return `<svg class="w-14 h-14 text-violetglow" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="27" cy="34" r="12" />
+              <circle cx="39" cy="30" r="9" stroke="#ff2e93" />
+            </svg>`;
+          case 'crop':
+            return `<svg class="w-14 h-14 text-hotpink" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 48L46 18" />
+              <path d="M46 18c5 4 6 10 3 15" stroke="#a78bfa" />
+              <circle cx="15" cy="49" r="3" fill="currentColor" />
+            </svg>`;
+          case 'drop':
+            return `<svg class="w-14 h-14 text-pink-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M32 10C32 10 16 28 16 39a16 16 0 0032 0C48 28 32 10 32 10z" fill="currentColor" fill-opacity="0.18" />
+              <path d="M26 40a6 6 0 006 6" />
+            </svg>`;
+          case 'spark':
+            return `<svg class="w-14 h-14 text-hotpink" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 46c6-12 14-24 22-30 4 4 0 12-8 20l10 8-12 4-12-2z" fill="currentColor" fill-opacity="0.18" />
+              <path d="M48 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" stroke="#a78bfa" />
+            </svg>`;
+          default:
+            return `<svg class="w-14 h-14 text-violetglow" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="10" y="22" width="18" height="20" rx="6" />
+              <rect x="36" y="22" width="18" height="20" rx="6" stroke="#ff2e93" />
+              <path d="M28 32h8" stroke-dasharray="3 3" />
+            </svg>`;
+        }
+      }
+
+      /**
+       * Render filtered product cards into the grid.
+       */
+      function renderProducts() {
+        if (!productGrid) return;
+        const filtered = activeCategory === 'All'
+          ? PRODUCTS
+          : PRODUCTS.filter((item) => item.category === activeCategory);
+
+        productGrid.innerHTML = filtered
+          .map(
+            (product) => `
+          <article class="rounded-3xl bg-surface border border-white/10 hover:border-hotpink/45 p-6 flex flex-col justify-between transition duration-200 group">
+            <div>
+              <div class="h-36 rounded-2xl bg-gradient-to-br ${product.accent} border border-white/10 flex items-center justify-center mb-5 relative overflow-hidden">
+                <span class="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-obsidian/80 text-slate-200 border border-white/10">
+                  ${product.badge}
+                </span>
+                <span class="absolute top-3 right-3 text-[11px] font-medium px-2.5 py-1 rounded-full bg-obsidian/70 text-slate-300">
+                  ${product.category}
+                </span>
+                <div class="transform transition-transform duration-300 group-hover:scale-110">
+                  ${getProductArt(product.iconType)}
+                </div>
+              </div>
+
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="text-lg font-bold text-white">${product.name}</h3>
+                <span class="text-lg font-extrabold text-hotpink shrink-0">${formatUSD(product.price)}</span>
+              </div>
+              <p class="text-xs font-medium text-purple-300 mb-2.5">${product.material}</p>
+              <p class="text-sm text-slate-300 leading-relaxed mb-6">${product.description}</p>
+            </div>
+
+            <button
+              type="button"
+              data-add-id="${product.id}"
+              class="add-to-bag-btn w-full py-3 px-4 rounded-2xl bg-surfaceElev hover:bg-gradient-to-r hover:from-hotpink hover:to-violetglow border border-white/15 hover:border-transparent text-sm font-semibold text-white transition cursor-pointer"
+            >
+              Add to Bag &mdash; ${formatUSD(product.price)}
+            </button>
+          </article>
+        `
+          )
+          .join('');
+      }
+
+      /**
+       * Update category filter pill active states.
+       * @param {string} selectedCategory
+       */
+      function setActiveCategory(selectedCategory) {
+        activeCategory = selectedCategory;
+        categoryButtons.forEach((btn) => {
+          const isSelected = btn.getAttribute('data-category') === selectedCategory;
+          btn.classList.toggle('active', isSelected);
+          if (isSelected) {
+            btn.className =
+              'category-btn active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-hotpink to-violetglow text-white shadow-neonPink transition';
+          } else {
+            btn.className =
+              'category-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-surfaceElev hover:bg-white/10 text-slate-300 border border-white/10 transition';
+          }
+        });
+        renderProducts();
+      }
+
+      /**
+       * Add product to cart by ID.
+       * @param {string} productId
+       */
+      function addToCart(productId) {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) return;
+
+        const existing = cart.find((item) => item.id === productId);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            qty: 1,
+            material: product.material,
+          });
+        }
+        renderCart();
+        showToast(`Added "${product.name}" to your Play Bag.`);
+      }
+
+      /**
+       * Change item quantity or remove when zero.
+       * @param {string} productId
+       * @param {number} delta
+       */
+      function updateQuantity(productId, delta) {
+        const idx = cart.findIndex((item) => item.id === productId);
+        if (idx === -1) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) {
+          cart.splice(idx, 1);
+        }
+        renderCart();
+      }
+
+      /**
+       * Render bag items, count badges, and live subtotal.
+       */
+      function renderCart() {
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        if (headerBagCountEl) headerBagCountEl.textContent = String(totalQty);
+        if (drawerItemCountEl) {
+          drawerItemCountEl.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+        }
+        if (bagSubtotalEl) bagSubtotalEl.textContent = formatUSD(subtotal);
+        if (checkoutBtn) checkoutBtn.disabled = cart.length === 0;
+
+        if (!bagItemsContainer) return;
+
+        if (cart.length === 0) {
+          bagItemsContainer.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-14 px-4">
+              <div class="w-14 h-14 rounded-2xl bg-surfaceElev border border-white/10 flex items-center justify-center text-slate-400 mb-4">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <path d="M16 10a4 4 0 01-8 0" />
+                </svg>
+              </div>
+              <p class="text-base font-bold text-white mb-1">Your bag is empty</p>
+              <p class="text-sm text-slate-400 max-w-xs">
+                Add a vibrator, couples ring, or playful crop to start your discreet order.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        bagItemsContainer.innerHTML = cart
+          .map(
+            (item) => `
+          <div class="rounded-2xl bg-obsidian border border-white/10 p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-white truncate">${item.name}</h3>
+              <p class="text-xs text-slate-400">${item.material}</p>
+              <p class="text-sm font-semibold text-hotpink mt-1">${formatUSD(item.price * item.qty)}</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-qty-id="${item.id}"
+                data-delta="-1"
+                class="qty-btn w-8 h-8 rounded-xl bg-surfaceElev hover:bg-white/15 border border-white/10 text-white font-bold text-sm flex items-center justify-center transition"
+                aria-label="Decrease quantity of ${item.name}"
+              >
+                &minus;
+              </button>
+              <span class="w-6 text-center text-sm font-bold text-white">${item.qty}</span>
+              <button
+                type="button"
+                data-qty-id="${item.id}"
+                data-delta="1"
+                class="qty-btn w-8 h-8 rounded-xl bg-surfaceElev hover:bg-white/15 border border-white/10 text-white font-bold text-sm flex items-center justify-center transition"
+                aria-label="Increase quantity of ${item.name}"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      /**
+       * Open slide-over bag drawer.
+       */
+      function openBag() {
+        if (!bagDrawer || !bagBackdrop) return;
+        bagBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          bagBackdrop.classList.remove('opacity-0');
+          bagDrawer.classList.remove('translate-x-full');
+        });
+      }
+
+      /**
+       * Close slide-over bag drawer.
+       */
+      function closeBag() {
+        if (!bagDrawer || !bagBackdrop) return;
+        bagDrawer.classList.add('translate-x-full');
+        bagBackdrop.classList.add('opacity-0');
+        setTimeout(() => {
+          bagBackdrop.classList.add('hidden');
+        }, 240);
+      }
+
+      // Age Gate Handlers
+      if (confirmAgeBtn) {
+        confirmAgeBtn.addEventListener('click', () => {
+          try {
+            sessionStorage.setItem('playcardi_18_verified', 'true');
+          } catch (_) {
+            // Ignore storage restrictions
+          }
+          if (ageGateModal) {
+            ageGateModal.classList.add('hidden');
+          }
+          showToast('Welcome to PlayCardi — 18+ age verification confirmed.');
+        });
+      }
+
+      if (exitAgeBtn) {
+        exitAgeBtn.addEventListener('click', () => {
+          if (ageExitNotice) {
+            ageExitNotice.classList.remove('hidden');
+          }
+        });
+      }
+
+      // Restore session age verification if already confirmed in this session
+      try {
+        if (sessionStorage.getItem('playcardi_18_verified') === 'true' && ageGateModal) {
+          ageGateModal.classList.add('hidden');
+        }
+      } catch (_) {
+        // Keep modal visible if storage is unavailable
+      }
+
+      // Category Filter Events
+      categoryButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-category') || 'All';
+          setActiveCategory(cat);
+        });
+      });
+
+      // Delegated Product Add-to-Bag Event
+      if (productGrid) {
+        productGrid.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('.add-to-bag-btn') : null;
+          if (!target) return;
+          const id = target.getAttribute('data-add-id');
+          if (id) {
+            addToCart(id);
+          }
+        });
+      }
+
+      // Delegated Quantity Controls in Bag
+      if (bagItemsContainer) {
+        bagItemsContainer.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('.qty-btn') : null;
+          if (!target) return;
+          const id = target.getAttribute('data-qty-id');
+          const delta = Number(target.getAttribute('data-delta') || '0');
+          if (id && delta) {
+            updateQuantity(id, delta);
+          }
+        });
+      }
+
+      // Drawer Open / Close Events
+      if (openBagBtn) openBagBtn.addEventListener('click', openBag);
+      if (closeBagBtn) closeBagBtn.addEventListener('click', closeBag);
+      if (bagBackdrop) bagBackdrop.addEventListener('click', closeBag);
+
+      // Escape key closes drawer
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && bagDrawer && !bagDrawer.classList.contains('translate-x-full')) {
+          closeBag();
+        }
+      });
+
+      // Simulated Discreet Checkout Action
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+          if (cart.length === 0) return;
+          const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+          cart = [];
+          renderCart();
+          closeBag();
+          showToast(`Discreet order reserved (${formatUSD(subtotal)}). Connect Supabase & payments for live orders.`);
+        });
+      }
+
+      // Newsletter Signup Form
+      if (newsletterForm && newsletterEmail && newsletterFeedback) {
+        newsletterForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const emailVal = newsletterEmail.value.trim();
+          if (!emailVal) return;
+          newsletterFeedback.textContent = `Welcome to Bunny Club! Code CARDI15 is ready for ${emailVal}.`;
+          newsletterFeedback.classList.remove('hidden');
+          newsletterEmail.value = '';
+          showToast('Subscribed to PlayCardi VIP List — 15% code: CARDI15');
+        });
+      }
+
+      // Set current copyright year
+      const yearEl = document.getElementById('current-year');
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // Initial render
+      renderProducts();
+      renderCart();
+    })();
+  </script>
+</body>
+</html>
